@@ -7,7 +7,7 @@ ACR-QA 4.6.0 normalizes static findings from Bandit and Ruff (Python), ESLint (J
 ## Quick Start
 
 ```yaml
-- uses: ahmed-145/acrqa-action@main
+- uses: ahmed-145/acrqa-action@v4.6.1
   with:
     target-dir: ./src
     fail-on: high
@@ -50,7 +50,7 @@ jobs:
 
       - name: Run ACR-QA
         id: acrqa
-        uses: ahmed-145/acrqa-action@main
+        uses: ahmed-145/acrqa-action@v4.6.1
         with:
           target-dir: .
           fail-on: high
