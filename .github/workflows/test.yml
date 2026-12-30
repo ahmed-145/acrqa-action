@@ -1,0 +1,44 @@
+name: Action fixtures
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - fixture: high
+            outcome: failure
+            rule: SECURITY-001
+            level: error
+            line: 2
+          - fixture: low
+            outcome: success
+            rule: IMPORT-001
+            level: note
+            line: 1
+    steps:
+      - uses: actions/checkout@v4
+      - id: scan
+        uses: ./
+        continue-on-error: true
+        with:
+          target-dir: test-fixtures/${{ matrix.fixture }}
+          fail-on: high
+      - name: Check gate and SARIF
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          assert "${{ steps.scan.outcome }}" == "${{ matrix.outcome }}"
+          report = json.loads(Path("acrqa-results.sarif").read_text())
+          assert report["version"] == "2.1.0"
+          result, = report["runs"][0]["results"]
+          assert result["ruleId"] == "${{ matrix.rule }}"
+          assert result["level"] == "${{ matrix.level }}"
+          location = result["locations"][0]["physicalLocation"]
+          assert location["artifactLocation"]["uri"] == "test-fixtures/${{ matrix.fixture }}/app.py"
+          assert location["region"]["startLine"] == ${{ matrix.line }}

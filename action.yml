@@ -1,5 +1,5 @@
 name: "ACR-QA Code Review"
-description: "AI-powered code review: 10 static analysers + RAG-grounded explanations + ECDSA-signed provenance"
+description: "Deterministic static analysis and severity gates. Optional Groq explanations are off by default."
 author: "Ahmed Mahmoud Abbas (KSIU)"
 
 branding:
@@ -16,14 +16,14 @@ inputs:
     required: false
     default: "high"
   groq-key:
-    description: "Groq API key for AI explanations (optional — static analysis runs without it)"
+    description: "Optional Groq key to explain finding messages. Off by default. Does not affect detection or severity."
     required: false
   repo-name:
     description: "Repository name label for reports (defaults to github.repository)"
     required: false
     default: ${{ github.repository }}
   limit:
-    description: "Maximum number of findings to return (0 = unlimited)"
+    description: "Maximum SARIF results (0 = unlimited). Counts and gate use all findings."
     required: false
     default: "0"
   output-sarif:
@@ -43,7 +43,7 @@ outputs:
 
 runs:
   using: "docker"
-  image: "docker://ghcr.io/ahmed-145/acrqa-action:v4.6.0"
+  image: "Dockerfile"
   env:
     GROQ_API_KEY_1: ${{ inputs.groq-key }}
     ACRQA_TARGET_DIR: ${{ inputs.target-dir }}

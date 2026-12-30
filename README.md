@@ -2,16 +2,15 @@
 
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-ACR--QA-purple?logo=github)](https://github.com/marketplace/actions/acr-qa-code-review)
 
-AI-powered code review for GitHub Actions. 10 static analysers + RAG-grounded AI explanations + ECDSA-signed provenance. Precision 96.4% on ACR-QA's Confirmed Tier, in-sample, and 53.0% RealVuln recall on 16 held-out repos.
+ACR-QA 4.6.0 normalizes static findings from Bandit and Ruff (Python), ESLint (JavaScript no-eval and no-unused-vars) and Semgrep (bundled Go rules). Detection and severity gates run without an LLM. Optional Groq explanations are off by default. Providing a key sends rule IDs and finding messages to Groq. Explanations never change the gate.
 
 ## Quick Start
 
 ```yaml
-- uses: ahmed-145/acrqa-action@v4.6.0
+- uses: ahmed-145/acrqa-action@main
   with:
     target-dir: ./src
     fail-on: high
-    groq-key: ${{ secrets.GROQ_API_KEY }}
 ```
 
 ## Inputs
@@ -22,7 +21,7 @@ AI-powered code review for GitHub Actions. 10 static analysers + RAG-grounded AI
 | `fail-on` | Severity threshold to fail CI (`high`/`medium`/`low`/`none`) | `high` |
 | `groq-key` | Groq API key for AI explanations (optional) | — |
 | `repo-name` | Repository label for reports | `${{ github.repository }}` |
-| `limit` | Max findings to return (0 = unlimited) | `0` |
+| `limit` | Max SARIF results (0 = unlimited). Counts and gate use all findings. | `0` |
 | `output-sarif` | SARIF output file path | `acrqa-results.sarif` |
 
 ## Outputs
@@ -51,11 +50,10 @@ jobs:
 
       - name: Run ACR-QA
         id: acrqa
-        uses: ahmed-145/acrqa-action@v4.6.0
+        uses: ahmed-145/acrqa-action@main
         with:
           target-dir: .
           fail-on: high
-          groq-key: ${{ secrets.GROQ_API_KEY }}
 
       - name: Upload SARIF to GitHub Security
         uses: github/codeql-action/upload-sarif@v3
@@ -72,5 +70,3 @@ jobs:
 ## About
 
 Built as a KSIU Computer Science thesis project (2026). Ships on PyPI (`pip install acrqa`) and the GitHub Actions Marketplace.
-
-**Precision:** 96.4% on ACR-QA's Confirmed Tier (in-sample) · **Recall:** 53.0% on 16 held-out RealVuln repos · **Cost:** $0 recurring (Groq free tier) · **Signing:** ECDSA-P256 attestation bundle
